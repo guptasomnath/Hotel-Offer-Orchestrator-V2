@@ -1,0 +1,26 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      REDIS_URL: redis://redis:6379
+      TEMPORAL_ADDRESS: temporal:7233
+    depends_on:
+      - redis
+      - temporal
+    # Temporal takes a few seconds to start, so retry until it is ready
+    restart: on-failure
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  temporal:
+    image: temporalio/temporal:1.10.1
+    command: server start-dev --ip 0.0.0.0
+    ports:
+      - "7233:7233" # Temporal server
+      - "8233:8233" # Temporal Web UI
