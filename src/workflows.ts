@@ -35,9 +35,9 @@ export async function hotelOffersWorkflow(city: string): Promise<HotelOffer[]> {
     }
   }
 
-  const bestOffers = [...bestByName.values()].sort((a, b) => a.price - b.price);
+  const bestOffers = [...bestByName.values()];
 
-  // 3. Save the final list in Redis
+  // 3. Save the final list in Redis (Redis keeps it sorted by price)
   await saveHotelsToRedis(city, bestOffers);
 
   return bestOffers;

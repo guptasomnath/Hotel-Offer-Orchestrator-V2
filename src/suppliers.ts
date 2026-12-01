@@ -32,7 +32,11 @@ function addSupplierRoutes(name: 'A' | 'B', hotels: SupplierHotel[]) {
       return;
     }
     const city = String(req.query.city || '').toLowerCase();
-    res.json(city ? hotels.filter((h) => h.city === city) : hotels);
+    const result = hotels.filter((h) => !city || h.city === city);
+
+    // Return hotels sorted by price, cheapest first
+    result.sort((a, b) => a.price - b.price);
+    res.json(result);
   });
 
   supplierRouter.post(`/supplier${name}/toggle`, (_req, res) => {
