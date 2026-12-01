@@ -117,3 +117,9 @@ Import `postman_collection.json` into Postman. It includes:
 - A city with no results
 - Supplier A down (toggle, fetch, toggle back)
 - Health check
+
+## How this was built
+
+The coding part of this project was done with **Claude Code** using **Claude Opus 5.5 (High effort)**.
+
+It is not perfect, but it can be made perfect with time.
