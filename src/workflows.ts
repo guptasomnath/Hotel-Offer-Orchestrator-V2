@@ -26,16 +26,22 @@ export async function hotelOffersWorkflow(city: string): Promise<HotelOffer[]> {
   // 2. De-duplicate by hotel name, keeping the cheaper offer
   const offers = [...hotelsA.map((h) => toOffer(h, 'Supplier A')), ...hotelsB.map((h) => toOffer(h, 'Supplier B'))];
 
-  const bestByName = new Map<string, HotelOffer>();
+  const bestOffers: HotelOffer[] = [];
+  const indexByName = new Map<string, number>(); // hotel name -> position in bestOffers
+
   for (const offer of offers) {
     const key = offer.name.toLowerCase();
-    const current = bestByName.get(key);
-    if (!current || offer.price < current.price) {
-      bestByName.set(key, offer);
+    const index = indexByName.get(key);
+
+    if (index === undefined) {
+      // First time we see this hotel: add it
+      indexByName.set(key, bestOffers.length);
+      bestOffers.push(offer);
+    } else if (offer.price < bestOffers[index].price) {
+      // Seen before but this one is cheaper: replace it
+      bestOffers[index] = offer;
     }
   }
-
-  const bestOffers = [...bestByName.values()];
 
   // 3. Save the final list in Redis (Redis keeps it sorted by price)
   await saveHotelsToRedis(city, bestOffers);
