@@ -120,6 +120,10 @@ Import `postman_collection.json` into Postman. It includes:
 
 ## How this was built
 
-The coding part of this project was done with **Claude Code** using **Claude Opus 5.5 (High effort)**.
+The coding part of this project was done with **Claude Code** using **Claude Opus 5.5 (High effort)**, under my guidance.
 
-It is not perfect, but it can be made perfect with time.
+It is not perfect, but it can be improved with time, for example:
+
+- Arranging the files into a clearer folder structure (routes, services, workflows, etc.)
+- Adding an input validator like [Zod](https://zod.dev) for query params and supplier responses
+- Other approaches, like more tests, better error handling and logging
