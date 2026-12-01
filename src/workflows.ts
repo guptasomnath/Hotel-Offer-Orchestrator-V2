@@ -20,26 +20,28 @@ export async function hotelOffersWorkflow(city: string): Promise<HotelOffer[]> {
   if (resultA.status === 'rejected') log.warn('Supplier A failed, using Supplier B only');
   if (resultB.status === 'rejected') log.warn('Supplier B failed, using Supplier A only');
 
-  const hotelsA = resultA.status === 'fulfilled' ? resultA.value : [];
-  const hotelsB = resultB.status === 'fulfilled' ? resultB.value : [];
+  const suppliers = [
+    { name: 'Supplier A', hotels: resultA.status === 'fulfilled' ? resultA.value : [] },
+    { name: 'Supplier B', hotels: resultB.status === 'fulfilled' ? resultB.value : [] },
+  ];
 
   // 2. De-duplicate by hotel name, keeping the cheaper offer
-  const offers = [...hotelsA.map((h) => toOffer(h, 'Supplier A')), ...hotelsB.map((h) => toOffer(h, 'Supplier B'))];
-
   const bestOffers: HotelOffer[] = [];
   const indexByName = new Map<string, number>(); // hotel name -> position in bestOffers
 
-  for (const offer of offers) {
-    const key = offer.name.toLowerCase();
-    const index = indexByName.get(key);
+  for (const supplier of suppliers) {
+    for (const hotel of supplier.hotels) {
+      const key = hotel.name.toLowerCase();
+      const index = indexByName.get(key);
 
-    if (index === undefined) {
-      // First time we see this hotel: add it
-      indexByName.set(key, bestOffers.length);
-      bestOffers.push(offer);
-    } else if (offer.price < bestOffers[index].price) {
-      // Seen before but this one is cheaper: replace it
-      bestOffers[index] = offer;
+      if (index === undefined) {
+        // First time we see this hotel: add it
+        indexByName.set(key, bestOffers.length);
+        bestOffers.push(toOffer(hotel, supplier.name));
+      } else if (hotel.price < bestOffers[index].price) {
+        // Seen before but this one is cheaper: replace it
+        bestOffers[index] = toOffer(hotel, supplier.name);
+      }
     }
   }
 
